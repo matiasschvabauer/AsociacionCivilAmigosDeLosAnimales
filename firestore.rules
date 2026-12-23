@@ -1,0 +1,62 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Función helper para verificar si el usuario autenticado es Administrador
+    function isAdmin() {
+      return request.auth != null && (
+        request.auth.token.email == 'matiasschvbauer@gmail.com' ||
+        request.auth.token.email == 'matiasschvabauer@gmail.com'
+      );
+    }
+
+    // 1. ADOPCIONES: Lectura pública, modificación solo Admins
+    match /adoptions/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 2. NECESIDADES DEL REFUGIO: Lectura pública, modificación solo Admins
+    match /refugio_needs/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 3. FINAL FELIZ Y COLLAGE: Lectura pública, modificación solo Admins
+    match /final_feliz/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /final_feliz_collage/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 4. HISTORIAS: Lectura pública, modificación solo Admins
+    match /historias/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 5. METAS Y OBJETIVOS DE RECAUDACIÓN (legado): Lectura pública, modificación solo Admins
+    match /refugio_goals/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 6. FORO DE LA COMUNIDAD: Lectura pública, creación usuarios autenticados, edición/borrado Autor o Admin
+    match /forum_threads/{threadId} {
+      allow read: if true;
+      allow create: if request.auth != null;
+      allow update, delete: if request.auth != null && (
+        resource.data.authorEmail == request.auth.token.email || isAdmin()
+      );
+    }
+
+    // 7. Regla global por defecto
+    match /{document=**} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}

@@ -8,10 +8,10 @@ function escapeHTML(str) {
 }
 window.escapeHTML = escapeHTML;
 
-// Cloudinary Free Unsigned Configuration
-const CLOUDINARY_CONFIG = {
-    cloudName: 'doissrwhj', // Tu Cloud Name de Cloudinary
-    uploadPreset: 'reserva_preset'     // Tu Unsigned Upload Preset en Cloudinary
+// Cloudinary Config compartida desde firebase-config.js
+const CLOUDINARY_CONFIG = window.CLOUDINARY_CONFIG || {
+    cloudName: 'doissrwhj',
+    uploadPreset: 'reserva_preset'
 };
 
 const INITIAL_THREADS = [];
@@ -77,7 +77,7 @@ function setupFirebaseOrLocalListeners() {
     purgeMockForumThreads();
 
     if (typeof firebase !== 'undefined' && isFirebaseConfigured && db) {
-        db.collection('forum_threads').orderBy('createdAt', 'desc').onSnapshot((snapshot) => {
+        db.collection('forum_threads').orderBy('createdAt', 'desc').limit(40).onSnapshot((snapshot) => {
             const threads = [];
             snapshot.forEach(doc => {
                 const threadObj = { id: doc.id, ...doc.data() };
@@ -118,8 +118,8 @@ function saveLocalForumThreads(threads) {
     }
 }
 
-/* Direct Cloudinary Free Image Upload Handler */
-function handleCloudinaryFileUpload(fileInput, mode) {
+/* Direct Cloudinary Free Image Upload Handler (Con compresión previa) */
+async function handleCloudinaryFileUpload(fileInput, mode) {
     const file = fileInput.files[0];
     if (!file) return;
 
@@ -128,63 +128,40 @@ function handleCloudinaryFileUpload(fileInput, mode) {
     const previewContainer = document.getElementById(mode === 'edit' ? 'edit-image-preview-container' : 'image-preview-container');
     const previewImg = document.getElementById(mode === 'edit' ? 'edit-image-preview-element' : 'image-preview-element');
 
-    if (statusEl) statusEl.innerText = '⏳ Subiendo foto a Cloudinary...';
+    if (statusEl) statusEl.innerText = '⏳ Optimizando y subiendo foto...';
     if (window.showUploadProgress) {
-        window.showUploadProgress('Subiendo Imagen a la Nube', `Subiendo ${file.name} a Cloudinary...`, 45);
+        window.showUploadProgress('Optimizando Imagen', `Comprimiendo y subiendo ${file.name}...`, 45);
     }
 
-    const formData = new FormData();
-    formData.append('file', file);
-    formData.append('upload_preset', CLOUDINARY_CONFIG.uploadPreset);
+    try {
+        const result = await uploadImageToCloudinary(file, { maxDim: 1100, deliveryWidth: 900 });
+        hiddenUrlInput.value = result.url;
+        if (previewImg) previewImg.src = result.url;
+        if (previewContainer) previewContainer.style.display = 'block';
 
-    fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CONFIG.cloudName}/image/upload`, {
-        method: 'POST',
-        body: formData
-    })
-        .then(response => response.json())
-        .then(data => {
-            if (data.secure_url) {
-                hiddenUrlInput.value = data.secure_url;
-                if (previewImg) previewImg.src = data.secure_url;
-                if (previewContainer) previewContainer.style.display = 'block';
+        if (window.showUploadProgress) {
+            window.showUploadProgress('Carga Completada', '¡Foto procesada correctamente!', 100);
+            setTimeout(window.hideUploadProgress, 500);
+        }
 
-                if (window.showUploadProgress) {
-                    window.showUploadProgress('Carga Completada', '¡Foto procesada correctamente!', 100);
-                    setTimeout(window.hideUploadProgress, 600);
-                }
-
-                // Check if Cloudinary AI moderation (AWS Rekognition) flagged the image
-                if (data.moderation && data.moderation.length > 0) {
-                    const modStatus = data.moderation[0].status;
-                    if (modStatus === 'pending' || modStatus === 'rejected') {
-                        if (statusEl) statusEl.innerText = '⚠️ Foto subida (En revisión por bot de moderación)';
-                        fileInput.dataset.moderated = 'flagged';
-                        showToast('La imagen fue enviada a revisión previa por el bot de IA.', 'warning');
-                        return;
-                    }
-                }
-
-                fileInput.dataset.moderated = 'approved';
-                if (statusEl) statusEl.innerText = '✅ Foto subida con éxito a Cloudinary';
-                showToast('¡Foto cargada con éxito!', 'success');
-            } else {
-                if (window.hideUploadProgress) window.hideUploadProgress();
-                throw new Error(data.error ? data.error.message : 'Upload failed');
+        if (result.moderation && result.moderation.length > 0) {
+            const modStatus = result.moderation[0].status;
+            if (modStatus === 'pending' || modStatus === 'rejected') {
+                if (statusEl) statusEl.innerText = '⚠️ Foto subida (En revisión por moderación)';
+                fileInput.dataset.moderated = 'flagged';
+                showToast('La imagen fue enviada a revisión previa.', 'warning');
+                return;
             }
-        })
-        .catch(err => {
-            if (window.hideUploadProgress) window.hideUploadProgress();
-            console.warn("Cloudinary Upload Fallback using local FileReader:", err);
-            // Fallback local preview if Cloudinary credentials are not configured yet
-            const reader = new FileReader();
-            reader.onload = function (e) {
-                hiddenUrlInput.value = e.target.result;
-                if (previewImg) previewImg.src = e.target.result;
-                if (previewContainer) previewContainer.style.display = 'block';
-                if (statusEl) statusEl.innerText = '✅ Foto seleccionada correctamente';
-            };
-            reader.readAsDataURL(file);
-        });
+        }
+
+        fileInput.dataset.moderated = 'approved';
+        if (statusEl) statusEl.innerText = '✅ Foto optimizada y subida con éxito';
+        showToast('¡Foto cargada con éxito!', 'success');
+    } catch (err) {
+        if (window.hideUploadProgress) window.hideUploadProgress();
+        if (statusEl) statusEl.innerText = '❌ Error al subir la foto. Intentá de nuevo.';
+        showToast(`No se pudo subir la imagen: ${err.message}`, 'error');
+    }
 }
 
 /* Forum Core Rendering & Stats */
@@ -363,7 +340,7 @@ function renderFilteredThreads(threads) {
 
                 ${t.imageUrl ? `
                     <div class="thread-image-container" onclick="openThreadDetailModal('${t.id}')">
-                        <img src="${escapeHTML(t.imageUrl)}" alt="${escapeHTML(t.title)}" onerror="this.style.display='none'">
+                        <img src="${escapeHTML(typeof optimizeAssetUrl === 'function' ? optimizeAssetUrl(t.imageUrl, 800) : t.imageUrl)}" alt="${escapeHTML(t.title)}" loading="lazy" decoding="async" onerror="this.style.display='none'">
                     </div>
                 ` : ''}
 
@@ -552,8 +529,8 @@ function openEditThreadModal(threadId) {
     const thread = threads.find(t => t.id === threadId || String(t.id) === String(threadId));
     if (!thread) return;
 
-    if (thread.authorUid !== currentUser.uid && thread.author !== currentUser.name) {
-        showToast('Solo el creador del hilo puede editar esta publicación.', 'error');
+    if (!currentUser.isAdmin && thread.authorUid !== currentUser.uid && thread.author !== currentUser.name) {
+        showToast('Solo el creador del hilo o un administrador puede editar esta publicación.', 'error');
         return;
     }
 
@@ -795,7 +772,7 @@ function openThreadDetailModal(threadId) {
 
             ${thread.imageUrl ? `
                 <div style="margin-top: 15px; border-radius: var(--radius-md); overflow: hidden; max-height: 400px; border: 1px solid var(--border-color);">
-                    <img src="${escapeHTML(thread.imageUrl)}" alt="${escapeHTML(thread.title)}" style="width: 100%; max-height: 400px; object-fit: cover;">
+                    <img src="${escapeHTML(typeof optimizeAssetUrl === 'function' ? optimizeAssetUrl(thread.imageUrl, 1000) : thread.imageUrl)}" alt="${escapeHTML(thread.title)}" loading="lazy" decoding="async" style="width: 100%; max-height: 400px; object-fit: cover;">
                 </div>
             ` : ''}
 

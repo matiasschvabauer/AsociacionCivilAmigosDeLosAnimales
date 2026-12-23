@@ -2156,3 +2156,138 @@ ul.checklist-unstyled li i,
     flex-shrink: 0 !important;
     margin-top: 3px !important;
 }
+
+
+/* ==========================================================================
+   PULIDO UX MÓVIL (P3): BUSCADOR, ALIAS/CBU, FILTROS 2X2, URGENTES 1-COL, DOCK
+   ========================================================================== */
+
+/* 1. Evitar que la lupa pise el texto del buscador en Final Feliz e Historias */
+#ff-search-input,
+#hist-search-input {
+    padding-left: 36px !important;
+    box-sizing: border-box !important;
+}
+
+/* 2. Caja Alias y CBU en Donaciones: sin choques contra el botón Copiar */
+.copy-box {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    padding: 12px !important;
+}
+
+.copy-box .copy-text {
+    font-size: 0.88rem !important;
+    word-break: break-all !important;
+    overflow-wrap: anywhere !important;
+    flex: 1 1 160px !important;
+    min-width: 0 !important;
+    line-height: 1.35 !important;
+}
+
+.copy-box .btn {
+    flex-shrink: 0 !important;
+    padding: 7px 12px !important;
+    font-size: 0.82rem !important;
+    white-space: nowrap !important;
+    width: auto !important;
+}
+
+/* 3. Filtros de Adopta en cuadrícula 2x2 compacta para ver las mascotas de inmediato */
+.adoptions-filters-bar {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+    padding: 12px !important;
+    margin-bottom: 18px !important;
+}
+
+.adoptions-filters-bar .form-label {
+    font-size: 0.78rem !important;
+    margin-bottom: 4px !important;
+}
+
+.adoptions-filters-bar .form-control {
+    padding: 7px 8px !important;
+    font-size: 0.82rem !important;
+    height: auto !important;
+}
+
+/* 4. Necesidades URGENTES de Hoy en 1 columna cómoda en celular */
+#refugio-needs-container {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+}
+
+/* 5. Dock flotante de subsecciones: indicador activo + espacio seguro al pie */
+.m-floating-actions-dock {
+    bottom: 10px !important;
+    right: 10px !important;
+}
+
+.m-subnav-dock-circles {
+    background: rgba(23, 74, 74, 0.88) !important;
+    padding: 3px 5px !important;
+    gap: 4px !important;
+}
+
+.m-subnav-circle-btn {
+    width: 31px !important;
+    height: 31px !important;
+    font-size: 0.76rem !important;
+}
+
+.m-subnav-circle-btn.active {
+    background: #e9c46a !important;
+    color: #174A4A !important;
+    transform: scale(1.08) !important;
+}
+
+.m-floating-wa-btn .brand-svg-icon,
+.m-floating-wa .brand-svg-icon {
+    width: 22px !important;
+    height: 22px !important;
+}
+
+.m-header-btn .brand-svg-icon {
+    width: 15px !important;
+    height: 15px !important;
+}
+
+/* 6. Hacete Socio tarjetas compactas en móvil */
+.socio-impact-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+    margin-bottom: 22px !important;
+}
+
+.socio-impact-card {
+    padding: 16px !important;
+}
+
+.socio-tiers-grid {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+}
+
+.socio-form-grid {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+}
+
+.socio-form-card {
+    padding: 20px 14px !important;
+}
+
+/* 7. Modal detalle mascota cómodo en móvil */
+#dog-detail-modal .modal-container {
+    padding: 18px 14px !important;
+}
+
+#dog-detail-modal #modal-main-dog-img {
+    height: 220px !important;
+}

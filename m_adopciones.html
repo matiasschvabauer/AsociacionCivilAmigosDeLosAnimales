@@ -1,15 +1,28 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <script src="js/mobile-detect.js"></script>
+    <script>(function(){var m=/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)||window.innerWidth<=768,p=location.pathname,f=p.substring(p.lastIndexOf('/')+1)||'index.html';if(m&&f.indexOf('m_')!==0){location.replace('m_'+f+location.search+location.hash)}else if(!m&&window.innerWidth>1024&&f.indexOf('m_')===0){location.replace(f.substring(2)+location.search+location.hash)}})();</script>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Adopta - Asociación Civil Amigos de los Animales No Humanos</title>
     <meta name="description" content="Conocé a nuestros animales no humanos rescatados listos para ser adoptados de forma responsable en Gálvez. Asociación Civil Amigos de los Animales No Humanos.">
     <link rel="icon" href="assets/img/cropped_circle_image.png" type="image/png">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/mobile-styles.css">
+    <link rel="canonical" href="https://matiasschvabauer.github.io/AsociacionCivilAmigosDeLosAnimales/adopciones.html">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="es_AR">
+    <meta property="og:site_name" content="Asociación Civil Amigos de los Animales No Humanos">
+    <meta property="og:title" content="Adopta - Asociación Civil Amigos de los Animales No Humanos">
+    <meta property="og:description" content="Conocé a nuestros animales no humanos rescatados listos para ser adoptados de forma responsable en Gálvez. Asociación Civil Amigos de los Animales No Humanos.">
+    <meta property="og:url" content="https://matiasschvabauer.github.io/AsociacionCivilAmigosDeLosAnimales/adopciones.html">
+    <meta property="og:image" content="https://matiasschvabauer.github.io/AsociacionCivilAmigosDeLosAnimales/assets/img/Portada%20inicio.webp">
+    <meta name="twitter:card" content="summary_large_image">
 </head>
 <body class="m-body">
 
@@ -17,7 +30,7 @@
     <header class="m-header">
         <div class="m-header-top">
                         <a href="m_index.html" class="logo-brand m-logo-pc-style" title="Asociación Civil Amigos de los Animales">
-                <img src="assets/img/logo_simbolo.png" alt="Asociación Civil Amigos de los Animales" class="logo-symbol-img">
+                <img src="assets/img/logo_simbolo.png" alt="Asociación Civil Amigos de los Animales" class="logo-symbol-img" decoding="async">
                 <div class="logo-reveal-group">
                     <span class="logo-divider-bar"></span>
                     <div class="logo-text-details">
@@ -29,7 +42,7 @@
             </a>
 
             <div class="m-header-actions">
-                <a href="https://wa.me/5493404521246" target="_blank" class="m-header-btn m-btn-wa" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                <a href="https://wa.me/5493404521246" target="_blank" rel="noopener noreferrer" class="m-header-btn m-btn-wa" title="WhatsApp"><svg class="brand-svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.031 2C6.506 2 2.01 6.494 2.01 12.02c0 1.763.46 3.485 1.334 5.004L2 22l5.107-1.339a9.98 9.98 0 0 0 4.924 1.298h.004c5.524 0 10.02-4.494 10.02-10.02 0-2.677-1.042-5.193-2.936-7.086A9.956 9.956 0 0 0 12.031 2zm5.826 14.287c-.248.698-1.44 1.336-2.012 1.42-.517.077-1.188.109-1.918-.122-.442-.14-1.01-.328-1.737-.642-3.058-1.32-5.054-4.404-5.206-4.607-.152-.203-1.242-1.652-1.242-3.152s.786-2.238 1.065-2.543c.279-.304.609-.38.812-.38.203 0 .406.002.583.01.187.01.438-.071.685.522.254.61.862 2.103.938 2.256.076.152.127.33.025.533-.101.203-.152.33-.304.508-.152.177-.32.396-.457.532-.152.152-.31.317-.133.621.178.304.789 1.302 1.694 2.109 1.164 1.038 2.146 1.36 2.451 1.512.304.152.482.127.66-.076.178-.203.761-.888.964-1.192.203-.304.406-.254.685-.152.279.101 1.776.837 2.08.99.305.152.508.228.584.355.076.127.076.736-.172 1.434z"/></svg></a>
                 <a href="m_donaciones.html" class="m-btn-pill-donar"><i class="fas fa-heart"></i> Aportar</a>
                 <button type="button" onclick="toggleMobileDrawer(true)" class="m-header-btn" title="Menú"><i class="fas fa-bars"></i></button>
             </div>
@@ -41,7 +54,7 @@
     <aside id="m-drawer" class="m-drawer">
         <div class="m-drawer-header">
             <div class="m-drawer-header-brand">
-                <img src="assets/img/cropped_circle_image.png" alt="Logo Asociación">
+                <img src="assets/img/cropped_circle_image.png" alt="Logo Asociación" loading="lazy" decoding="async">
                 <span class="m-drawer-header-title">MENÚ PRINCIPAL</span>
             </div>
             <button type="button" onclick="toggleMobileDrawer(false)" class="m-drawer-close" aria-label="Cerrar Menú">&times;</button>
@@ -103,9 +116,9 @@
                 <i class="fas fa-user-shield"></i> Acceso Administración
             </button>
             <div class="m-drawer-socials">
-                <a href="https://www.facebook.com/ReservaCaninaGalvezFanPage/?locale=es_LA" target="_blank" title="Facebook"><i class="fab fa-facebook-f"></i></a>
-                <a href="https://www.instagram.com/reservacaninagalvez/?hl=es" target="_blank" title="Instagram"><i class="fab fa-instagram"></i></a>
-                <a href="https://wa.me/5493404521246" target="_blank" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                <a href="https://www.facebook.com/ReservaCaninaGalvezFanPage/?locale=es_LA" target="_blank" rel="noopener noreferrer" title="Facebook"><svg class="brand-svg-icon" viewBox="0 0 320 512" aria-hidden="true"><path d="M80 299.3V512H196V299.3h86.5l18-97.8H196V166.9c0-51.7 20.3-71.5 72.7-71.5c16.3 0 29.4 .4 37 1.2V7.9C291.4 4 256.4 0 236.2 0C129.3 0 80 50.5 80 159.4v42.1H14v97.8H80z"/></svg></a>
+                <a href="https://www.instagram.com/reservacaninagalvez/?hl=es" target="_blank" rel="noopener noreferrer" title="Instagram"><svg class="brand-svg-icon" viewBox="0 0 448 512" aria-hidden="true"><path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/></svg></a>
+                <a href="https://wa.me/5493404521246" target="_blank" rel="noopener noreferrer" title="WhatsApp"><svg class="brand-svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.031 2C6.506 2 2.01 6.494 2.01 12.02c0 1.763.46 3.485 1.334 5.004L2 22l5.107-1.339a9.98 9.98 0 0 0 4.924 1.298h.004c5.524 0 10.02-4.494 10.02-10.02 0-2.677-1.042-5.193-2.936-7.086A9.956 9.956 0 0 0 12.031 2zm5.826 14.287c-.248.698-1.44 1.336-2.012 1.42-.517.077-1.188.109-1.918-.122-.442-.14-1.01-.328-1.737-.642-3.058-1.32-5.054-4.404-5.206-4.607-.152-.203-1.242-1.652-1.242-3.152s.786-2.238 1.065-2.543c.279-.304.609-.38.812-.38.203 0 .406.002.583.01.187.01.438-.071.685.522.254.61.862 2.103.938 2.256.076.152.127.33.025.533-.101.203-.152.33-.304.508-.152.177-.32.396-.457.532-.152.152-.31.317-.133.621.178.304.789 1.302 1.694 2.109 1.164 1.038 2.146 1.36 2.451 1.512.304.152.482.127.66-.076.178-.203.761-.888.964-1.192.203-.304.406-.254.685-.152.279.101 1.776.837 2.08.99.305.152.508.228.584.355.076.127.076.736-.172 1.434z"/></svg></a>
             </div>
         </div>
     </aside>
@@ -125,7 +138,7 @@
             <div id="admin-adoptions-header-actions" style="margin-bottom: 20px; text-align: right;"></div>
 
             <!-- Filters Bar -->
-            <div style="background: var(--bg-card); padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; align-items: center;">
+            <div class="adoptions-filters-bar" style="background: var(--bg-card); padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; align-items: center;">
                 <div>
                     <label class="form-label" style="margin-bottom: 5px;"><i class="fas fa-paw"></i> Especie:</label>
                     <select class="form-control" id="filter-species">
@@ -197,7 +210,7 @@
                 </div>
                 <div>
                     <a href="https://www.instagram.com/adopfelinasgalvez/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
-                        <i class="fab fa-instagram"></i> Ver Adopciones Felinas
+                        <svg class="brand-svg-icon" viewBox="0 0 448 512" aria-hidden="true"><path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/></svg> Ver Adopciones Felinas
                     </a>
                 </div>
             </div>
@@ -302,7 +315,7 @@
             <div class="footer-grid">
                 <div class="footer-about">
                     <div class="logo-brand" style="margin-bottom: 16px; display: flex; align-items: center; gap: 16px;">
-                        <img src="assets/img/cropped_circle_image.png" alt="Logo Asociación Civil" class="logo-img-circle" style="background: white; padding: 2px; margin-right: 14px; flex-shrink: 0;">
+                        <img src="assets/img/cropped_circle_image.png" alt="Logo Asociación Civil" class="logo-img-circle" style="background: white; padding: 2px; margin-right: 14px; flex-shrink: 0;" loading="lazy" decoding="async">
                         <div class="logo-title">
                             <span class="logo-main-text" style="color: #fff; font-weight: 700;">ASOCIACIÓN CIVIL</span>
                             <span class="logo-sub-text" style="color: #8FA58A; font-size: 0.8rem;">AMIGOS DE LOS ANIMALES</span>
@@ -336,13 +349,13 @@
                     <h4 class="footer-title">Redes Sociales</h4>
                     <p style="color: #a3b3a3; font-size: 0.9rem; margin-bottom: 15px;">Seguinos para ver los rescates diarios:</p>
                     <div class="social-links">
-                        <a href="https://www.facebook.com/ReservaCaninaGalvezFanPage/?locale=es_LA" target="_blank" title="Facebook"><i class="fab fa-facebook-f"></i></a>
-                        <a href="https://www.instagram.com/reservacaninagalvez/?hl=es" target="_blank" title="Instagram"><i class="fab fa-instagram"></i></a>
+                        <a href="https://www.facebook.com/ReservaCaninaGalvezFanPage/?locale=es_LA" target="_blank" rel="noopener noreferrer" title="Facebook"><svg class="brand-svg-icon" viewBox="0 0 320 512" aria-hidden="true"><path d="M80 299.3V512H196V299.3h86.5l18-97.8H196V166.9c0-51.7 20.3-71.5 72.7-71.5c16.3 0 29.4 .4 37 1.2V7.9C291.4 4 256.4 0 236.2 0C129.3 0 80 50.5 80 159.4v42.1H14v97.8H80z"/></svg></a>
+                        <a href="https://www.instagram.com/reservacaninagalvez/?hl=es" target="_blank" rel="noopener noreferrer" title="Instagram"><svg class="brand-svg-icon" viewBox="0 0 448 512" aria-hidden="true"><path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/></svg></a>
                     </div>
                 </div>
             </div>
             <div class="footer-bottom" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-                <p style="margin: 0;">&copy; 2026 Asociación Civil Amigos de los Animales No Humanos. Gálvez, Santa Fe. Desarrollado por <a href="https://matiasschvabauer.site/" target="_blank">Schvabauer Matias</a>.</p>
+                <p style="margin: 0;">&copy; 2026 Asociación Civil Amigos de los Animales No Humanos. Gálvez, Santa Fe. Desarrollado por <a href="https://matiasschvabauer.site/" target="_blank" rel="noopener noreferrer">Schvabauer Matias</a>.</p>
                 <div class="footer-admin-slot">
                     <a href="#" onclick="openModal('login-modal'); return false;" class="footer-admin-link" style="color: #8FA58A; font-size: 0.8rem; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
                         <i class="fas fa-lock"></i> Acceso Exclusivo Administración
@@ -353,24 +366,23 @@
     </footer>
 
     <!-- Firebase App & Auth SDKs -->
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js" defer></script>
     
-    <script src="js/firebase-config.js"></script>
-    <script src="js/auth.js"></script>
-    <script src="js/admin-bar.js"></script>
-    <script src="js/main.js"></script>
-    <script src="js/adopciones.js"></script>
+    <script src="js/firebase-config.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/admin-bar.js" defer></script>
+    <script src="js/main.js" defer></script>
+    <script src="js/adopciones.js" defer></script>
 
     <!-- ─── BOTÓN FLOTANTE WHATSAPP ─── -->
-    <a href="https://wa.me/5493404521246" class="m-floating-wa" target="_blank" title="Contactar por WhatsApp">
-        <i class="fab fa-whatsapp"></i>
+    <a href="https://wa.me/5493404521246" class="m-floating-wa" target="_blank" rel="noopener noreferrer" title="Contactar por WhatsApp">
+        <svg class="brand-svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.031 2C6.506 2 2.01 6.494 2.01 12.02c0 1.763.46 3.485 1.334 5.004L2 22l5.107-1.339a9.98 9.98 0 0 0 4.924 1.298h.004c5.524 0 10.02-4.494 10.02-10.02 0-2.677-1.042-5.193-2.936-7.086A9.956 9.956 0 0 0 12.031 2zm5.826 14.287c-.248.698-1.44 1.336-2.012 1.42-.517.077-1.188.109-1.918-.122-.442-.14-1.01-.328-1.737-.642-3.058-1.32-5.054-4.404-5.206-4.607-.152-.203-1.242-1.652-1.242-3.152s.786-2.238 1.065-2.543c.279-.304.609-.38.812-.38.203 0 .406.002.583.01.187.01.438-.071.685.522.254.61.862 2.103.938 2.256.076.152.127.33.025.533-.101.203-.152.33-.304.508-.152.177-.32.396-.457.532-.152.152-.31.317-.133.621.178.304.789 1.302 1.694 2.109 1.164 1.038 2.146 1.36 2.451 1.512.304.152.482.127.66-.076.178-.203.761-.888.964-1.192.203-.304.406-.254.685-.152.279.101 1.776.837 2.08.99.305.152.508.228.584.355.076.127.076.736-.172 1.434z"/></svg>
     </a>
 
     
 
-    <script src="js/mobile-app.js"></script>
+    <script src="js/mobile-app.js" defer></script>
 
 </body>
 </html>

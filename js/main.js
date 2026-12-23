@@ -1,22 +1,22 @@
 /* ==========================================================================
-   RESERVA CANINA GÁLVEZ - MAIN JAVASCRIPT
+   ASOCIACIÓN CIVIL AMIGOS DE LOS ANIMALES - MAIN JAVASCRIPT (OPTIMIZADO)
    ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
-    // Asegurar eliminación de cualquier preferencia previa de tema oscuro
     document.documentElement.removeAttribute('data-theme');
     localStorage.removeItem('reserva_theme');
-    
+
     initMobileNav();
     initActiveNav();
     initToastContainer();
     initRefugioCarousel();
     initHomeSingleScreenCarousel();
     initContactForm();
-    initVetsMap();
+    initSocioForm();
+    initVetsMapLazy();
 });
 
-/* Mobile Menu Navigation */
+/* Mobile Menu Navigation (Desktop fallback) */
 function initMobileNav() {
     const toggleBtn = document.getElementById('mobile-menu-toggle');
     const mobileNav = document.getElementById('mobile-nav');
@@ -26,8 +26,8 @@ function initMobileNav() {
             mobileNav.classList.toggle('active');
             const icon = toggleBtn.querySelector('i');
             if (icon) {
-                icon.className = mobileNav.classList.contains('active') 
-                    ? 'fas fa-times' 
+                icon.className = mobileNav.classList.contains('active')
+                    ? 'fas fa-times'
                     : 'fas fa-bars';
             }
         });
@@ -38,7 +38,7 @@ function initMobileNav() {
 function initActiveNav() {
     const currentPath = window.location.pathname.split('/').pop() || 'index.html';
     const navLinks = document.querySelectorAll('.nav-link, .mobile-nav-link');
-    
+
     navLinks.forEach(link => {
         const href = link.getAttribute('href');
         if (href === currentPath || (currentPath === '' && href === 'index.html')) {
@@ -51,6 +51,10 @@ function initActiveNav() {
 
 /* Modal Helpers */
 function openModal(modalId) {
+    // Precargar Firebase Auth bajo demanda cuando el usuario abre el modal de login
+    if (modalId === 'login-modal' && typeof ensureFirebaseAuth === 'function') {
+        ensureFirebaseAuth();
+    }
     const modal = document.getElementById(modalId);
     if (modal) {
         modal.classList.add('active');
@@ -64,30 +68,29 @@ function closeModal(modalId) {
         modal.classList.remove('active');
         document.body.style.overflow = '';
     }
+}
 window.openModal = openModal;
 window.closeModal = closeModal;
 
-}
-
 /* Copy to Clipboard */
 function copyToClipboard(text, label = 'Texto') {
-    if (navigator.clipboard) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => {
-            showToast(`¡${label}
-window.copyToClipboard = copyToClipboard;
- copiado al portapapeles!`, 'success');
-        }).catch(err => {
+            showToast(`¡${label} copiado al portapapeles!`, 'success');
+        }).catch(() => {
             fallbackCopyTextToClipboard(text, label);
         });
     } else {
         fallbackCopyTextToClipboard(text, label);
     }
 }
+window.copyToClipboard = copyToClipboard;
 
 function fallbackCopyTextToClipboard(text, label) {
-    const textArea = document.createElement("textarea");
+    const textArea = document.createElement('textarea');
     textArea.value = text;
-    textArea.style.position = "fixed";
+    textArea.style.position = 'fixed';
+    textArea.style.opacity = '0';
     document.body.appendChild(textArea);
     textArea.focus();
     textArea.select();
@@ -114,16 +117,15 @@ function showToast(message, type = 'info') {
     initToastContainer();
     const container = document.getElementById('toast-container');
     const toast = document.createElement('div');
-    toast.className = `toast toast-${type}
-window.showToast = showToast;
-`;
-    
+    toast.className = `toast toast-${type}`;
+
     let iconClass = 'fa-info-circle';
     if (type === 'success') iconClass = 'fa-check-circle';
     if (type === 'error') iconClass = 'fa-exclamation-triangle';
     if (type === 'warning') iconClass = 'fa-exclamation-circle';
 
-    toast.innerHTML = `<i class="fas ${iconClass}"></i> <span>${message}</span>`;
+    const safeMsg = escapeHTML(message);
+    toast.innerHTML = `<i class="fas ${iconClass}"></i> <span>${safeMsg}</span>`;
     container.appendChild(toast);
 
     setTimeout(() => {
@@ -133,15 +135,23 @@ window.showToast = showToast;
         setTimeout(() => toast.remove(), 300);
     }, 3500);
 }
+window.showToast = showToast;
 
-/* Automatic Refugio Carousel (NoNameFound photos) */
+/* Automatic Refugio Carousel (Lazy-loaded images + Visibility pause) */
 let currentRefugioIndex = 0;
 let refugioInterval = null;
+
+function hydrateRefugioSlide(slide) {
+    if (slide && slide.dataset && slide.dataset.src && !slide.getAttribute('src')) {
+        slide.src = slide.dataset.src;
+        delete slide.dataset.src;
+    }
+}
 
 function initRefugioCarousel() {
     const slides = document.querySelectorAll('.refugio-slide');
     const dotsContainer = document.getElementById('refugio-carousel-dots');
-    
+
     if (!slides || slides.length === 0) return;
 
     if (dotsContainer) {
@@ -150,18 +160,47 @@ function initRefugioCarousel() {
         `).join('');
     }
 
-    startRefugioAutoPlay();
+    const box = document.querySelector('.refugio-carousel-box');
+    const startWhenVisible = () => {
+        hydrateRefugioSlide(slides[0]);
+        if (slides[1]) hydrateRefugioSlide(slides[1]);
+        startRefugioAutoPlay();
+    };
+
+    if (box && typeof IntersectionObserver !== 'undefined') {
+        const obs = new IntersectionObserver((entries) => {
+            if (entries.some(e => e.isIntersecting)) {
+                obs.disconnect();
+                startWhenVisible();
+            }
+        }, { rootMargin: '250px' });
+        obs.observe(box);
+    } else {
+        startWhenVisible();
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            if (refugioInterval) { clearInterval(refugioInterval); refugioInterval = null; }
+        } else if (slides.length > 0 && !refugioInterval) {
+            startRefugioAutoPlay();
+        }
+    });
 }
 
 function showRefugioSlide(index) {
     const slides = document.querySelectorAll('.refugio-slide');
     const dots = document.querySelectorAll('.refugio-dot');
-    
+
     if (!slides || slides.length === 0) return;
 
     if (index >= slides.length) currentRefugioIndex = 0;
     else if (index < 0) currentRefugioIndex = slides.length - 1;
     else currentRefugioIndex = index;
+
+    hydrateRefugioSlide(slides[currentRefugioIndex]);
+    const nextIdx = (currentRefugioIndex + 1) % slides.length;
+    hydrateRefugioSlide(slides[nextIdx]);
 
     slides.forEach((slide, idx) => {
         slide.style.opacity = idx === currentRefugioIndex ? '1' : '0';
@@ -178,21 +217,22 @@ function nextRefugioSlide() {
     showRefugioSlide(currentRefugioIndex + 1);
     restartRefugioAutoPlay();
 }
-
 function prevRefugioSlide() {
     showRefugioSlide(currentRefugioIndex - 1);
     restartRefugioAutoPlay();
 }
-
 function goToRefugioSlide(index) {
     showRefugioSlide(index);
     restartRefugioAutoPlay();
 }
+window.nextRefugioSlide = nextRefugioSlide;
+window.prevRefugioSlide = prevRefugioSlide;
+window.goToRefugioSlide = goToRefugioSlide;
 
 function startRefugioAutoPlay() {
     if (refugioInterval) clearInterval(refugioInterval);
     refugioInterval = setInterval(() => {
-        showRefugioSlide(currentRefugioIndex + 1);
+        if (!document.hidden) showRefugioSlide(currentRefugioIndex + 1);
     }, 3500);
 }
 
@@ -203,7 +243,7 @@ function restartRefugioAutoPlay() {
 /* Global HTML Escape Helper */
 function escapeHTML(str) {
     if (str === null || str === undefined) return '';
-    return String(str).replace(/[&<>'"]/g, 
+    return String(str).replace(/[&<>'"]/g,
         tag => ({
             '&': '&amp;',
             '<': '&lt;',
@@ -215,7 +255,7 @@ function escapeHTML(str) {
 }
 window.escapeHTML = escapeHTML;
 
-/* Animated Logo Symbol Line-Drawing Loader Helper */
+/* Animated Logo Symbol Loader Helper */
 function getLogoLoaderHTML(loadingText = "Cargando datos desde la nube...") {
     return `
         <div class="logo-loader-box">
@@ -231,7 +271,7 @@ function getLogoLoaderHTML(loadingText = "Cargando datos desde la nube...") {
                 </svg>
             </div>
             <div class="logo-loader-text">
-                ${loadingText}
+                ${escapeHTML(loadingText)}
                 <span class="logo-loader-dots"><span>.</span><span>.</span><span>.</span></span>
             </div>
         </div>
@@ -241,9 +281,7 @@ window.getLogoLoaderHTML = getLogoLoaderHTML;
 window.getPawLoaderHTML = getLogoLoaderHTML;
 
 /* ==========================================================================
-   HOME SINGLE-SCREEN CAROUSEL LOGIC
-   - Automatic movement every 10 seconds.
-   - User touch / click stops auto-movement for 30 seconds if idle.
+   HOME SINGLE-SCREEN CAROUSEL LOGIC (GPU CSS Progress + Lazy Slides + Pause on Hidden)
    ========================================================================== */
 function initHomeSingleScreenCarousel() {
     const slides = document.querySelectorAll('.home-carousel-wrapper .carousel-slide');
@@ -257,20 +295,40 @@ function initHomeSingleScreenCarousel() {
 
     let currentSlide = 0;
     const totalSlides = slides.length;
-    const AUTO_DELAY_MS = 10000;    // 10 segundos
-    const USER_PAUSE_MS = 30000;    // 30 segundos
+    const AUTO_DELAY_MS = 10000;
+    const USER_PAUSE_MS = 30000;
 
     let autoTimer = null;
     let pauseTimer = null;
-    let progressTimer = null;
-    let progressStartTime = null;
     let isUserPaused = false;
 
-    function updateProgress(ratio) {
-        if (progressFill) {
-            const pct = Math.min(Math.max(ratio * 100, 0), 100);
-            progressFill.style.width = `${pct}%`;
-        }
+    if (progressFill) {
+        progressFill.style.width = '100%';
+        progressFill.style.transformOrigin = 'left center';
+    }
+
+    function animateProgress(durationMs) {
+        if (!progressFill) return;
+        progressFill.style.transition = 'none';
+        progressFill.style.transform = 'scaleX(0)';
+        // Force single repaint then GPU transform
+        void progressFill.offsetWidth;
+        progressFill.style.transition = `transform ${durationMs}ms linear`;
+        progressFill.style.transform = 'scaleX(1)';
+    }
+
+    function setProgressStatic(ratio) {
+        if (!progressFill) return;
+        progressFill.style.transition = 'none';
+        progressFill.style.transform = `scaleX(${ratio})`;
+    }
+
+    function hydrateSlideImages(slideEl) {
+        if (!slideEl) return;
+        slideEl.querySelectorAll('img[data-src]').forEach(img => {
+            img.src = img.dataset.src;
+            delete img.dataset.src;
+        });
     }
 
     function showSlide(index) {
@@ -278,21 +336,23 @@ function initHomeSingleScreenCarousel() {
         if (index >= totalSlides) index = 0;
         currentSlide = index;
 
+        hydrateSlideImages(slides[currentSlide]);
+        if (currentSlide > 0) {
+            hydrateSlideImages(slides[(currentSlide + 1) % totalSlides]);
+        }
+
         slides.forEach((slide, i) => {
-            if (i === currentSlide) {
-                slide.classList.add('active');
-            } else {
-                slide.classList.remove('active');
-            }
+            slide.classList.toggle('active', i === currentSlide);
         });
 
         indicatorTabs.forEach((tab, i) => {
-            if (i === currentSlide) {
-                tab.classList.add('active');
-            } else {
-                tab.classList.remove('active');
-            }
+            tab.classList.toggle('active', i === currentSlide);
         });
+    }
+
+    function stopAutoCycle() {
+        if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+        setProgressStatic(0);
     }
 
     function startAutoCycle() {
@@ -301,15 +361,7 @@ function initHomeSingleScreenCarousel() {
         if (statusText) {
             statusText.textContent = `Auto 10s • ${currentSlide + 1}/${totalSlides}`;
         }
-
-        progressStartTime = Date.now();
-        updateProgress(0);
-
-        progressTimer = setInterval(() => {
-            const elapsed = Date.now() - progressStartTime;
-            const ratio = elapsed / AUTO_DELAY_MS;
-            updateProgress(ratio);
-        }, 80);
+        animateProgress(AUTO_DELAY_MS);
 
         autoTimer = setTimeout(() => {
             showSlide(currentSlide + 1);
@@ -317,20 +369,7 @@ function initHomeSingleScreenCarousel() {
         }, AUTO_DELAY_MS);
     }
 
-    function stopAutoCycle() {
-        if (autoTimer) {
-            clearTimeout(autoTimer);
-            autoTimer = null;
-        }
-        if (progressTimer) {
-            clearInterval(progressTimer);
-            progressTimer = null;
-        }
-        updateProgress(0);
-    }
-
     function handleUserInteraction(nextIndex) {
-        // Detiene el movimiento automático por 30 segundos
         stopAutoCycle();
         isUserPaused = true;
         showSlide(nextIndex);
@@ -338,26 +377,21 @@ function initHomeSingleScreenCarousel() {
         if (statusText) {
             statusText.textContent = `Pausado (30s) • ${currentSlide + 1}/${totalSlides}`;
         }
-        updateProgress(1);
+        setProgressStatic(1);
 
-        if (pauseTimer) {
-            clearTimeout(pauseTimer);
-        }
-
+        if (pauseTimer) clearTimeout(pauseTimer);
         pauseTimer = setTimeout(() => {
             isUserPaused = false;
-            startAutoCycle();
+            if (!document.hidden) startAutoCycle();
         }, USER_PAUSE_MS);
     }
 
-    // Attach controls
     if (prevBtn) {
         prevBtn.addEventListener('click', (e) => {
             e.preventDefault();
             handleUserInteraction(currentSlide - 1);
         });
     }
-
     if (nextBtn) {
         nextBtn.addEventListener('click', (e) => {
             e.preventDefault();
@@ -372,32 +406,29 @@ function initHomeSingleScreenCarousel() {
         });
     });
 
-    // Touch swipe handling
     let touchStartX = 0;
-    let touchEndX = 0;
     const carouselContainer = document.querySelector('.carousel-slides-container');
-
     if (carouselContainer) {
         carouselContainer.addEventListener('touchstart', (e) => {
             touchStartX = e.changedTouches[0].screenX;
         }, { passive: true });
 
         carouselContainer.addEventListener('touchend', (e) => {
-            touchEndX = e.changedTouches[0].screenX;
-            const diff = touchStartX - touchEndX;
+            const diff = touchStartX - e.changedTouches[0].screenX;
             if (Math.abs(diff) > 40) {
-                if (diff > 0) {
-                    // Swipe left -> Next
-                    handleUserInteraction(currentSlide + 1);
-                } else {
-                    // Swipe right -> Prev
-                    handleUserInteraction(currentSlide - 1);
-                }
+                handleUserInteraction(diff > 0 ? currentSlide + 1 : currentSlide - 1);
             }
         }, { passive: true });
     }
 
-    // Initialize first slide and start auto-cycle
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            stopAutoCycle();
+        } else if (!isUserPaused) {
+            startAutoCycle();
+        }
+    });
+
     showSlide(0);
     startAutoCycle();
 }
@@ -421,13 +452,13 @@ function openPdfViewer(pdfUrl, title = 'Documento Oficial') {
                         <a id="pdf-modal-download-btn" href="#" download class="btn btn-sm btn-secondary" style="padding: 6px 12px; font-size: 0.82rem;">
                             <i class="fas fa-download"></i> Descargar
                         </a>
-                        <button class="modal-close-btn" style="position: static; color: #fff; font-size: 1.3rem;" onclick="closeModal('global-pdf-modal')">
+                        <button class="modal-close-btn" style="position: static; color: #fff; font-size: 1.3rem;" onclick="closeModal('global-pdf-modal')" aria-label="Cerrar">
                             <i class="fas fa-times"></i>
                         </button>
                     </div>
                 </div>
                 <div class="pdf-modal-body">
-                    <iframe id="pdf-modal-iframe" src="" title="Visualizador de PDF"></iframe>
+                    <iframe id="pdf-modal-iframe" title="Visualizador de PDF"></iframe>
                 </div>
             </div>
         `;
@@ -440,14 +471,10 @@ function openPdfViewer(pdfUrl, title = 'Documento Oficial') {
 
     openModal('global-pdf-modal');
 }
-
-
+window.openPdfViewer = openPdfViewer;
 
 /* ==========================================================================
    CONTACT FORM LOGIC (INFORMACIÓN / CONTACTO)
-   - Opciones: General, Donar, Adoptar un 4 patas, Ser voluntario, Dar tránsito
-   - Obligatorios: Nombre y Apellido, Celular, Mail, Nota
-   - Pre-armado dinámico de nota por defecto
    ========================================================================== */
 const CONTACT_DEFAULT_NOTES = {
     'General': 'Hola, me pongo en contacto con la Asociación Civil Amigos de los Animales No Humanos para realizar la siguiente consulta general: ',
@@ -470,10 +497,7 @@ function handleContactSubjectChange() {
     const subjectSelect = document.getElementById('contact-subject');
     const noteTextarea = document.getElementById('contact-note');
     if (!subjectSelect || !noteTextarea) return;
-
-    const val = subjectSelect.value;
-    const defaultNote = CONTACT_DEFAULT_NOTES[val] || '';
-    noteTextarea.value = defaultNote;
+    noteTextarea.value = CONTACT_DEFAULT_NOTES[subjectSelect.value] || '';
 }
 window.handleContactSubjectChange = handleContactSubjectChange;
 
@@ -493,9 +517,7 @@ function getContactFormData() {
     const note = noteEl.value.trim();
 
     if (!name || !phone || !email || !note) {
-        if (typeof showToast === 'function') {
-            showToast('Por favor completá todos los campos obligatorios (Nombre, Celular, Mail y Nota).', 'error');
-        }
+        showToast('Por favor completá todos los campos obligatorios (Nombre, Celular, Mail y Nota).', 'error');
         return null;
     }
 
@@ -514,20 +536,17 @@ function handleContactFormSubmit(event) {
         `✉️ *Mail:* ${encodeURIComponent(data.email)}%0A%0A` +
         `📝 *Nota / Consulta:*%0A${encodeURIComponent(data.note)}`;
 
-    // Save inquiry locally
     try {
         const saved = JSON.parse(localStorage.getItem('reserva_contact_inquiries') || '[]');
         saved.unshift({ ...data, date: new Date().toISOString() });
-        localStorage.setItem('reserva_contact_inquiries', JSON.stringify(saved));
-    } catch(e) {}
+        localStorage.setItem('reserva_contact_inquiries', JSON.stringify(saved.slice(0, 20)));
+    } catch (e) {}
 
-    // Open WhatsApp
+    // TODO: Actualizar al número oficial de WhatsApp cuando esté confirmado
     const whatsappNum = "5493404000000";
-    window.open(`https://wa.me/${whatsappNum}?text=${message}`, '_blank');
+    window.open(`https://wa.me/${whatsappNum}?text=${message}`, '_blank', 'noopener,noreferrer');
 
-    if (typeof showToast === 'function') {
-        showToast('¡Mensaje preparado! Te redirigimos a WhatsApp para enviarlo a la Asociación.', 'success');
-    }
+    showToast('¡Mensaje preparado! Te redirigimos a WhatsApp para enviarlo a la Asociación.', 'success');
 }
 window.handleContactFormSubmit = handleContactFormSubmit;
 
@@ -546,13 +565,92 @@ function sendContactByEmail() {
     );
 
     window.location.href = `mailto:reservacaninagalvez@gmail.com?subject=${emailSubject}&body=${emailBody}`;
-
-    if (typeof showToast === 'function') {
-        showToast('Abriendo tu cliente de correo electrónico...', 'info');
-    }
+    showToast('Abriendo tu cliente de correo electrónico...', 'info');
 }
 window.sendContactByEmail = sendContactByEmail;
 
+/* ==========================================================================
+   HACETE SOCIO - FORMULARIO DE PRE-INSCRIPCIÓN
+   ========================================================================== */
+function initSocioForm() {
+    const planBtns = document.querySelectorAll('.socio-tier-btn');
+    const amountInput = document.getElementById('socio-amount');
+    if (!planBtns.length || !amountInput) return;
+
+    planBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            planBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const val = btn.dataset.amount || '';
+            if (val === 'libre') {
+                amountInput.value = '';
+                amountInput.focus();
+            } else {
+                amountInput.value = val;
+            }
+        });
+    });
+}
+
+function getSocioFormData() {
+    const nameEl = document.getElementById('socio-fullname');
+    const phoneEl = document.getElementById('socio-phone');
+    const emailEl = document.getElementById('socio-email');
+    const amountEl = document.getElementById('socio-amount');
+    const methodEl = document.getElementById('socio-method');
+    if (!nameEl || !phoneEl || !emailEl || !amountEl || !methodEl) return null;
+
+    const name = nameEl.value.trim();
+    const phone = phoneEl.value.trim();
+    const email = emailEl.value.trim();
+    const amount = amountEl.value.trim();
+    const method = methodEl.value.trim();
+
+    if (!name || !phone || !email || !amount) {
+        showToast('Completá tu nombre, celular, correo y monto mensual sugerido.', 'error');
+        return null;
+    }
+    return { name, phone, email, amount, method };
+}
+
+function handleSocioFormSubmit(event) {
+    if (event) event.preventDefault();
+    const data = getSocioFormData();
+    if (!data) return;
+
+    const formattedAmount = Number(data.amount) ? '$' + Number(data.amount).toLocaleString('es-AR') : data.amount;
+    const msg = `¡Hola Asociación Civil! Quiero sumarme como *Socio/a Mensual*:%0A%0A` +
+        `👤 *Nombre y Apellido:* ${encodeURIComponent(data.name)}%0A` +
+        `📱 *Celular:* ${encodeURIComponent(data.phone)}%0A` +
+        `✉️ *Mail:* ${encodeURIComponent(data.email)}%0A` +
+        `💚 *Cuota mensual elegida:* ${encodeURIComponent(formattedAmount)}%0A` +
+        `💳 *Medio preferido:* ${encodeURIComponent(data.method)}`;
+
+    // TODO: Actualizar al número oficial de WhatsApp cuando esté confirmado
+    const whatsappNum = "5493404000000";
+    window.open(`https://wa.me/${whatsappNum}?text=${msg}`, '_blank', 'noopener,noreferrer');
+    showToast('¡Solicitud de socio preparada! Te redirigimos a WhatsApp.', 'success');
+}
+window.handleSocioFormSubmit = handleSocioFormSubmit;
+
+function sendSocioByEmail() {
+    const data = getSocioFormData();
+    if (!data) return;
+    const formattedAmount = Number(data.amount) ? '$' + Number(data.amount).toLocaleString('es-AR') : data.amount;
+    const subj = encodeURIComponent(`Solicitud Hacete Socio: ${data.name}`);
+    const body = encodeURIComponent(
+        `Hola Asociación Civil Amigos de los Animales No Humanos,\n\n` +
+        `Quiero sumarme como Socio/a Mensual:\n` +
+        `- Nombre y Apellido: ${data.name}\n` +
+        `- Celular: ${data.phone}\n` +
+        `- Mail: ${data.email}\n` +
+        `- Aporte mensual elegido: ${formattedAmount}\n` +
+        `- Medio preferido: ${data.method}\n`
+    );
+    window.location.href = `mailto:reservacaninagalvez@gmail.com?subject=${subj}&body=${body}`;
+    showToast('Abriendo tu cliente de correo electrónico...', 'info');
+}
+window.sendSocioByEmail = sendSocioByEmail;
 
 /* Directorio de veterinarios: copia el número y permite llamar directamente */
 function callVet(event, tel, display, name) {
@@ -564,89 +662,78 @@ function callVet(event, tel, display, name) {
 window.callVet = callVet;
 
 /* ==========================================================================
-   DIRECTORIO Y MAPA DE VETERINARIAS EN GÁLVEZ
+   DIRECTORIO Y MAPA DE VETERINARIAS EN GÁLVEZ (CARGA DIFERIDA DE LEAFLET)
    ========================================================================== */
 const VETS_DATA = [
-    {
-        name: "Axis Clínica Veterinaria",
-        address: "Av. 20 de Junio 511, Gálvez, Santa Fe",
-        phone: "3404 40-8188",
-        phoneClean: "+543404408188",
-        lat: -32.0343715,
-        lng: -61.2157699
-    },
-    {
-        name: "Kümelen - Clínica de Animales",
-        address: "Silvio Arcas 298, Gálvez, Santa Fe",
-        phone: "03404 51-7740",
-        phoneClean: "+543404517740",
-        lat: -32.0371828,
-        lng: -61.2162172
-    },
-    {
-        name: "Veterinaria La Estrella",
-        address: "Echeverría 204, Gálvez, Santa Fe",
-        phone: "03404 40-9679",
-        phoneClean: "+543404409679",
-        lat: -32.0377853,
-        lng: -61.2217952
-    },
-    {
-        name: "Agro Veterinaria Traggiay",
-        address: "Belgrano 894, Gálvez, Santa Fe",
-        phone: "03404 51-7822",
-        phoneClean: "+543404517822",
-        lat: -32.0301182,
-        lng: -61.2170163
-    },
-    {
-        name: "Veterinaria Czerweny",
-        address: "Dorrego 366, Gálvez, Santa Fe",
-        phone: "03404 63-2786",
-        phoneClean: "+543404632786",
-        lat: -32.0304927,
-        lng: -61.2166084
-    },
-    {
-        name: "Agroveterinaria Fornari",
-        address: "Belgrano 502, Gálvez, Santa Fe",
-        phone: "03404 48-1107",
-        phoneClean: "+543404481107",
-        lat: -32.0328425,
-        lng: -61.2220227
-    },
-    {
-        name: "Corazón Animal",
-        address: "Santiago de Liniers 1400, Gálvez, Santa Fe",
-        phone: "03404 51-7890",
-        phoneClean: "+543404517890",
-        lat: -32.0179735,
-        lng: -61.2221595
-    },
-    {
-        name: "Panambi Veterinaria",
-        address: "20 de Junio 803, Gálvez, Santa Fe",
-        phone: "03404 59-7860",
-        phoneClean: "+543404597860",
-        lat: -32.0309301,
-        lng: -61.2155373
-    },
-    {
-        name: "Puppies Shop",
-        address: "Mitre 1287, Gálvez, Santa Fe",
-        phone: "3404 539090",
-        phoneClean: "+543404539090",
-        lat: -32.0215709,
-        lng: -61.2249127
-    }
+    { name: "Axis Clínica Veterinaria", address: "Av. 20 de Junio 511, Gálvez, Santa Fe", phone: "3404 40-8188", phoneClean: "+543404408188", lat: -32.0343715, lng: -61.2157699 },
+    { name: "Kümelen - Clínica de Animales", address: "Silvio Arcas 298, Gálvez, Santa Fe", phone: "03404 51-7740", phoneClean: "+543404517740", lat: -32.0371828, lng: -61.2162172 },
+    { name: "Veterinaria La Estrella", address: "Echeverría 204, Gálvez, Santa Fe", phone: "03404 40-9679", phoneClean: "+543404409679", lat: -32.0377853, lng: -61.2217952 },
+    { name: "Agro Veterinaria Traggiay", address: "Belgrano 894, Gálvez, Santa Fe", phone: "03404 51-7822", phoneClean: "+543404517822", lat: -32.0301182, lng: -61.2170163 },
+    { name: "Veterinaria Czerweny", address: "Dorrego 366, Gálvez, Santa Fe", phone: "03404 63-2786", phoneClean: "+543404632786", lat: -32.0304927, lng: -61.2166084 },
+    { name: "Agroveterinaria Fornari", address: "Belgrano 502, Gálvez, Santa Fe", phone: "03404 48-1107", phoneClean: "+543404481107", lat: -32.0328425, lng: -61.2220227 },
+    { name: "Corazón Animal", address: "Santiago de Liniers 1400, Gálvez, Santa Fe", phone: "03404 51-7890", phoneClean: "+543404517890", lat: -32.0179735, lng: -61.2221595 },
+    { name: "Panambi Veterinaria", address: "20 de Junio 803, Gálvez, Santa Fe", phone: "03404 59-7860", phoneClean: "+543404597860", lat: -32.0309301, lng: -61.2155373 },
+    { name: "Puppies Shop", address: "Mitre 1287, Gálvez, Santa Fe", phone: "3404 539090", phoneClean: "+543404539090", lat: -32.0215709, lng: -61.2249127 }
 ];
+
+let _vetsMapInitialized = false;
+
+function initVetsMapLazy() {
+    const mapContainer = document.getElementById('vets-map');
+    if (!mapContainer) return;
+
+    const triggerLoad = () => {
+        if (_vetsMapInitialized) return;
+        _vetsMapInitialized = true;
+        loadLeafletAndRenderMap();
+    };
+
+    if (window.location.hash === '#veterinarios' || typeof IntersectionObserver === 'undefined') {
+        triggerLoad();
+        return;
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+        if (entries.some(e => e.isIntersecting)) {
+            observer.disconnect();
+            triggerLoad();
+        }
+    }, { rootMargin: '450px' });
+
+    const vetsSection = document.getElementById('veterinarios');
+    if (vetsSection) observer.observe(vetsSection);
+    observer.observe(mapContainer);
+}
+
+function loadLeafletAndRenderMap() {
+    if (typeof L !== 'undefined') {
+        initVetsMap();
+        return;
+    }
+
+    // Inyectar CSS de Leaflet bajo demanda
+    if (!document.querySelector('link[href*="leaflet.css"]')) {
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+        link.integrity = 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';
+        link.crossOrigin = '';
+        document.head.appendChild(link);
+    }
+
+    const script = document.createElement('script');
+    script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    script.integrity = 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
+    script.crossOrigin = '';
+    script.onload = () => initVetsMap();
+    document.head.appendChild(script);
+}
 
 function initVetsMap() {
     const mapContainer = document.getElementById('vets-map');
-    if (!mapContainer) return;
-    if (typeof L === 'undefined') return;
+    if (!mapContainer || typeof L === 'undefined') return;
+    if (mapContainer._leaflet_id) return;
 
-    // Centered on Galvez, Santa Fe
     const map = L.map('vets-map', {
         center: [-32.0305, -61.2195],
         zoom: 14,
@@ -655,7 +742,7 @@ function initVetsMap() {
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer">OpenStreetMap</a> contributors'
     }).addTo(map);
 
     const customIcon = L.divIcon({
@@ -673,7 +760,6 @@ function initVetsMap() {
         const marker = L.marker([vet.lat, vet.lng], { icon: customIcon }).addTo(map);
         bounds.extend([vet.lat, vet.lng]);
 
-        // Tooltip hover: indica inmediatamente cuál es
         marker.bindTooltip(`
             <div style="font-weight:700; font-size:0.9rem; color:#fff;">${vet.name}</div>
             <div style="font-size:0.78rem; opacity:0.9; margin-top:2px; color:#e0ece0;"><i class="fas fa-map-marker-alt"></i> ${vet.address}</div>
@@ -685,7 +771,6 @@ function initVetsMap() {
             offset: [0, -18]
         });
 
-        // Popup clic
         marker.bindPopup(`
             <div style="padding: 6px; font-family: inherit;">
                 <h4 style="margin: 0 0 6px 0; color: #174A4A; font-size: 1.05rem; display: flex; align-items: center; gap: 6px;">
@@ -697,7 +782,7 @@ function initVetsMap() {
                 <p style="margin: 0 0 10px 0; font-size: 0.85rem; color: #444;">
                     <i class="fas fa-phone" style="color: #174A4A;"></i> Tel: <strong>${vet.phone}</strong>
                 </p>
-                <a href="tel:${vet.phoneClean}" onclick="return callVet(event, '${vet.phoneClean}', '${vet.phone}', '${vet.name}')" 
+                <a href="tel:${vet.phoneClean}" onclick="return callVet(event, '${vet.phoneClean}', '${vet.phone}', '${vet.name}')"
                    style="display: inline-flex; align-items: center; gap: 6px; background: #174A4A; color: white; padding: 7px 14px; border-radius: 6px; font-size: 0.82rem; text-decoration: none; font-weight: 600;">
                     <i class="fas fa-phone"></i> Llamar ahora
                 </a>

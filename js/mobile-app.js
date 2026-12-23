@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 function initMobileApp() {
     setupMobileDrawer();
-    highlightActiveBottomNav();
+    setupFloatingDockScrollBehavior();
     setupAdminMobileCompatibility();
 }
 
@@ -39,30 +39,51 @@ function setupMobileDrawer() {
         });
     }
 
-    // Cerrar drawer al hacer clic en cualquier enlace interno
-    const drawerLinks = document.querySelectorAll('.m-drawer-link');
+    // Cerrar drawer al hacer clic en cualquier enlace principal O subsección
+    const drawerLinks = document.querySelectorAll('.m-drawer-link, .m-drawer-sublink');
     drawerLinks.forEach(link => {
         link.addEventListener('click', () => {
             toggleMobileDrawer(false);
         });
     });
-}
 
-// Marcar pestaña activa en la barra de navegación inferior
-function highlightActiveBottomNav() {
-    const currentPath = window.location.pathname;
-    const fileName = currentPath.substring(currentPath.lastIndexOf('/') + 1) || 'm_index.html';
-
-    const navItems = document.querySelectorAll('.m-bottom-nav .m-nav-item');
-    navItems.forEach(item => {
-        const href = item.getAttribute('href');
-        if (href && (href === fileName || href.includes(fileName))) {
-            item.classList.add('active');
-        } else if (!href && item.classList.contains('active')) {
-            // botón de menú
-            item.classList.remove('active');
+    // Cerrar con tecla Escape
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            const drawer = document.getElementById('m-drawer');
+            if (drawer && drawer.classList.contains('open')) {
+                toggleMobileDrawer(false);
+            }
         }
     });
+}
+
+// Destacar la subsección activa en el dock flotante y suavizar superposición al scrollear
+function setupFloatingDockScrollBehavior() {
+    const dockButtons = document.querySelectorAll('.m-subnav-circle-btn[href^="#"]');
+    if (!dockButtons.length) return;
+
+    const targets = Array.from(dockButtons)
+        .map(btn => {
+            const id = btn.getAttribute('href').slice(1);
+            const el = document.getElementById(id);
+            return el ? { btn, el } : null;
+        })
+        .filter(Boolean);
+
+    if (!targets.length || typeof IntersectionObserver === 'undefined') return;
+
+    const obs = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                dockButtons.forEach(b => b.classList.remove('active'));
+                const match = targets.find(t => t.el === entry.target);
+                if (match) match.btn.classList.add('active');
+            }
+        });
+    }, { rootMargin: '-25% 0px -60% 0px', threshold: 0 });
+
+    targets.forEach(t => obs.observe(t.el));
 }
 
 // Compatibilidad con la barra de administración en móvil
@@ -79,4 +100,3 @@ function setupAdminMobileCompatibility() {
     checkAdmin();
     setTimeout(checkAdmin, 400);
 }
-

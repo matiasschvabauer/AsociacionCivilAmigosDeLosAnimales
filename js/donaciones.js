@@ -24,7 +24,7 @@ function copyCBU() {
 function donateMercadoPago(amount) {
     showToast(`Redirigiendo a Mercado Pago por $${amount.toLocaleString('es-AR')}...`, 'info');
     setTimeout(() => {
-        window.open(DONATION_INFO.mpLink, '_blank');
+        window.open(DONATION_INFO.mpLink, '_blank', 'noopener,noreferrer');
     }, 800);
 }
 

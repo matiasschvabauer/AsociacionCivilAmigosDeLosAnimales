@@ -3,8 +3,6 @@
    Paleta: Opción 1 (Azul petróleo + Terracota)
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap');
-
 :root {
     /* Paleta Oficial Opción 1 */
     --primary: #174A4A;
@@ -593,7 +591,7 @@ h6 {
 .hero-section {
     position: relative;
     padding: 100px 0;
-    background: linear-gradient(135deg, rgba(46, 125, 50, 0.92), rgba(27, 94, 32, 0.85)), url('../assets/img/Portada info.png') center/cover no-repeat;
+    background: linear-gradient(135deg, rgba(46, 125, 50, 0.92), rgba(27, 94, 32, 0.85)), url('../assets/img/Portada info.webp') center/cover no-repeat;
     color: #ffffff;
     border-radius: 0 0 var(--radius-lg) var(--radius-lg);
     overflow: hidden;
@@ -3824,5 +3822,152 @@ body.home-page-layout .home-carousel-wrapper {
 
     .carousel-arrow-btn {
         display: none !important;
+    }
+}
+
+
+/* ==========================================================================
+   OPTIMIZACIONES P1-P4: SVG BRANDS, COLLAGE, MODAL 2-COL Y HACETE SOCIO
+   ========================================================================== */
+.brand-svg-icon {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.125em;
+    fill: currentColor;
+    flex-shrink: 0;
+}
+
+.collage-overlay {
+    pointer-events: none !important;
+}
+
+#dog-detail-modal .modal-container {
+    max-width: 840px;
+    width: 94vw;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.dog-detail-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.dog-detail-media,
+.dog-detail-info {
+    min-width: 0;
+}
+
+#dog-detail-modal .dog-detail-info .btn {
+    white-space: normal;
+    line-height: 1.35;
+    padding: 12px 16px;
+}
+
+@media (min-width: 768px) {
+    .dog-detail-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+        gap: 24px;
+        align-items: start;
+    }
+}
+
+/* Hacete Socio Section */
+.socio-impact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+    margin-bottom: 36px;
+}
+
+.socio-impact-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 24px;
+    box-shadow: var(--shadow-sm);
+}
+
+.socio-impact-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    margin-bottom: 14px;
+}
+
+.socio-impact-card h3 {
+    font-size: 1.15rem;
+    color: var(--primary);
+    margin-bottom: 8px;
+}
+
+.socio-impact-card p {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin: 0;
+}
+
+.socio-form-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 36px 32px;
+    box-shadow: var(--shadow-md);
+}
+
+.socio-tiers-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+.socio-tier-btn {
+    padding: 11px 8px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border-color);
+    background: var(--bg-body);
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.socio-tier-btn:hover {
+    border-color: var(--secondary);
+}
+
+.socio-tier-btn.active {
+    background: var(--primary);
+    color: #ffffff;
+    border-color: var(--primary);
+    box-shadow: 0 4px 12px var(--primary-glow);
+}
+
+.socio-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+@media (max-width: 640px) {
+    .socio-tiers-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .socio-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .socio-form-card {
+        padding: 22px 16px;
     }
 }
